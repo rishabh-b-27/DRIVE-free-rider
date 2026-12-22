@@ -1,6 +1,6 @@
 # An agent that never lies can still exploit DRIVE
 
-**Rishabh Bhardwaj** · BITS Pilani, Hyderabad Campus · December 2026 · [Read the 3-page note](note.pdf)
+**Rishabh Bhardwaj** · BITS Pilani, Hyderabad Campus · December 2026 · [Read the 3-page note](note.pdf) · Archived at [doi:10.5281/zenodo.25534229](https://doi.org/10.5281/zenodo.25534229)
 
 > **In one sentence:** in a method that keeps learning agents cooperative by having them share rewards, an agent that reports everything truthfully, but privately ignores the incentives, gets the best possible outcome and leaves its honest partner with the worst.
 
