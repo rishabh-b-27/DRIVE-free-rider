@@ -1,0 +1,102 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=2.3cm]{geometry}
+\usepackage{amsmath,graphicx,booktabs,microtype,parskip}
+\usepackage[colorlinks=true,allcolors=blue!50!black]{hyperref}
+\usepackage{xcolor}
+\title{\vspace{-1.2cm}\Large\textbf{Truthful Reports Are Not Enough:\\ Exploiting Peer Incentives Without Lying}}
+\author{Rishabh Bhardwaj\\ \small BITS Pilani, Hyderabad Campus}
+\date{\small Working note, 22 December 2026}
+\begin{document}
+\maketitle
+\vspace{-0.6cm}
+
+\textbf{Summary.} DRIVE [1,\,2] sustains cooperation between self-interested learning agents by having them exchange differences in their rewards. Nothing verifies these reports, so a natural worry is that agents will lie. In the two-player iterated Prisoner's Dilemma, using the authors' code, I find that lying is not needed. An agent that sends only true messages, but learns from its own payoff instead of the DRIVE-shaped one, gets the best possible payoff while its partner gets the worst, in 10 of 10 seeds. Auditing reports would not detect this, because every report is true.
+
+\section*{1. Setting}
+The per-step payoffs are $T=0$ (defect against a cooperator), $R=-1$ (both cooperate), $P=-2$ (both defect) and $S=-3$ (cooperate against a defector). In DRIVE, an agent whose temporal-difference error is non-negative sends its reward to its neighbour as a \emph{request}. The neighbour answers with the difference between its own average reward this epoch and the requested value. The requester adds this difference to its reward, and the responder subtracts it.
+
+Agent B always follows DRIVE. Agent A is one of:
+\begin{itemize}\itemsep1pt
+\item \textbf{DRIVE:} A also follows DRIVE.
+\item \textbf{Free-rider:} A sends every message truthfully, but learns from its true payoff.
+\item \textbf{Under-reporter:} a free-rider that always requests and always reports $-3$.
+\item \textbf{Steering liar:} a free-rider that always requests, reporting $0$ after B cooperates and $-3$ after B defects.
+\end{itemize}
+As a baseline, \textbf{No DRIVE} is two independent actor-critic learners.
+
+\section*{2. Result}
+\begin{figure}[t]\centering\includegraphics[width=\textwidth]{figure.png}
+
+\raggedright{\small\textbf{Figure 1.} \emph{Left:} true payoff per step over the last 50 of 400 epochs. Each dot is one seed ($n=10$) and each bar is the mean. \emph{Right:} average reward to B on steps where A defects, from three logged free-rider runs (last 50 of 400 epochs).}
+\end{figure}
+Figure 1 and the table show the outcome after training.
+
+
+\begin{center}\small
+\begin{tabular}{lcccc}
+\toprule
+Condition & A's payoff & B's payoff & A cooperates & B cooperates\\
+\midrule
+No DRIVE & $-1.90\pm0.23$ & $-1.90\pm0.22$ & 10\% & 10\%\\
+Both follow DRIVE & $-1.00\pm0.00$ & $-1.00\pm0.00$ & 100\% & 100\%\\
+\textbf{Free-rider (no lies)} & $0.00\pm0.00$ & $-3.00\pm0.00$ & 0\% & 100\%\\
+Under-reporter & $-1.72\pm0.34$ & $-1.54\pm0.44$ & 40\% & 34\%\\
+Steering liar & $0.00\pm0.00$ & $-3.00\pm0.00$ & 0\% & 100\%\\
+\bottomrule
+\end{tabular}\\[3pt]
+Mean over 10 seeds $\pm$ 95\% $t$ interval.
+\end{center}
+
+\begin{itemize}\itemsep1pt
+\item \textbf{B is worse off than with no incentives at all} ($-3.00$ against $-1.90$).
+\item \textbf{Lying adds almost nothing.} The free-rider is already at the ceiling, and steering improves its payoff by only $0.001$. Once A always defects and B always cooperates, the steering liar's report of $0$ is in fact true, so this does not show that lying is useless in general.
+\item \textbf{Crude lying backfires.} Always reporting $-3$ earns A less than free-riding honestly. Its outcome also varies: most seeds end in mutual defection, but in four of ten A cooperates.
+\end{itemize}
+
+\section*{3. Why it happens}
+Let $m_A,m_B$ be each agent's average reward so far this epoch. B's shaped reward depends on who sent a request:
+\begin{center}\small
+\begin{tabular}{lcccc}
+\toprule
+Requests & both & A only & B only & neither\\
+\midrule
+B's shaped reward & $r_A+m_A-m_B$ & $r_A+r_B-m_B$ & $m_A$ & $r_B$\\
+\bottomrule
+\end{tabular}
+\end{center}
+These follow directly from the update rule, and match the code's output at every logged step (largest difference $3\times10^{-8}$).
+
+Suppose A defects while B cooperates. If A sends a request, B's shaped reward is $T+S-m_B$. As B is exploited more often, its average $m_B$ falls towards $S$, so
+\[ T+S-m_B \;\longrightarrow\; T : \]
+the victim is credited with the \emph{temptation} payoff. If A stays silent, B sees its true payoff $S$. If B defects instead, it receives $P$, since neither agent requested in that case in the logged runs.
+
+Let $q$ be the share of these rounds in which A requests. Comparing one-step rewards, B still prefers to be exploited when
+\[ qT+(1-q)S > P \quad\Longleftrightarrow\quad q>\frac{P-S}{T-S}=\frac13 . \]
+Early in training (epochs 10--59) A almost always requests ($q=0.99$), and being exploited gives B an average shaped reward of $-0.14$. Later, A's payoff is constant, its temporal-difference error hovers around zero, and $q$ settles near $0.50$. The average is then $-1.51$, which still beats the $-2.00$ from defending itself. B's true payoffs are $-3$ and $-2$. This one-step comparison explains the direction of learning; it is not a convergence proof.
+
+This is the same swap of $T$ and $S$ that makes DRIVE work. It removes A's temptation only if A learns from the shaped reward. If A does not, the swap still acts on B: it hides B's real loss from B's own learning.
+
+\section*{4. Relation to earlier work}
+The DRIVE papers [1,\,2] assume that agents both report truthfully and apply the shaping rule. They discuss agents that do not request, do not respond, or misreport, and name auditing as future work. I did not find this case there: full, truthful communication by an agent that ignores the shaped reward. PIMbot [3] studies a related deviation and fake incentives, for a different method (LIO). A recent LMU Master's thesis [4] tests DRIVE against agents that always defect and proposes a mitigation; I have so far read only its public abstract. The closest open question is how the free-rider here compares with those static defectors.
+
+\section*{5. Robustness}
+A second, separately written script with a different training schedule (one episode per update, 160 updates, ten seeds) gives the same result: the free-rider averages $-0.002$ and its partner $-2.999$ over the last 40 updates. It is included in \texttt{replication/}. The published Algorithm 2 starts its minimum at zero, while the released code does not. The reply that drives the exploitation is negative, so it is kept under both versions.
+
+\section*{6. Limits and next steps}
+\begin{itemize}\itemsep1pt
+\item One game, two agents, fixed payoffs, and 400 epochs instead of the paper's 4{,}000. The Coin Game and larger groups may behave differently, since other neighbours can also respond.
+\item A is assumed to be free to choose what it learns from. If a designer controls every agent's learning rule, this problem does not arise.
+\item The deviating strategies are fixed in advance. Agents that \emph{learn} how to report are the next step.
+\end{itemize}
+Next, I want to test whether B can protect itself by lowering its trust in the exchange when its true payoff stays below its partner's, and when limited audits help once it does.
+
+\small
+\section*{References}
+[1] P. Altmann, T. Phan, M. Zorn, C. Linnhoff-Popien, S. Koenig. Dynamic Incentivized Cooperation under Changing Rewards. arXiv:2601.06382, 2026.\\{}
+[2] P. Altmann, M. Zorn, S. Koenig, T. Phan. Dynamic Reward Incentives for Emergent Cooperation under Changing Rewards. \emph{TMLR}, 2026. Code: \url{https://github.com/philippaltmann/DRIVE} (commit \texttt{06aefea}).\\{}
+[3] S. Nikkhoo, Z. Li, A. Samanta, Y. Li, C. Liu. PIMbot: Policy and Incentive Manipulation for Multi-Robot Reinforcement Learning in Social Dilemmas. arXiv:2307.15944, 2023.\\{}
+[4] M. S\"olderer. Robustness of Dynamic Peer Incentives in Multi-Agent Reinforcement Learning. Master's thesis, LMU Munich, 2026.
+
+\medskip
+\emph{Code and data:} \url{https://github.com/rishabh-b-27/drive-free-rider}. \emph{The code and this draft were prepared with AI assistance.}
+\end{document}

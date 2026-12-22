@@ -1,0 +1,11 @@
+phase,A,B,who_asks,steps,mean_shaped_reward_B
+epochs 10-59,C,C,B only,227,-0.137
+epochs 10-59,C,C,neither,3221,-1.0
+epochs 10-59,C,D,B only,2068,-1.076
+epochs 10-59,C,D,neither,16,0.0
+epochs 10-59,D,C,A only,192253,-0.111
+epochs 10-59,D,C,neither,1722,-3.0
+epochs 10-59,D,D,neither,25493,-2.0
+epochs 350-399,D,C,A only,111680,-0.001
+epochs 350-399,D,C,neither,113181,-3.0
+epochs 350-399,D,D,neither,139,-2.0

@@ -1,0 +1,22 @@
+{
+  "src/experiments.py": "42e713d6197574848248bfcacfcacdc1148684b6",
+  "src/utils.py": "701f18665604d7910c1fa4263b6edf5dd7476d4b",
+  "src/domains.py": "071727204ec34d399b5f4e5698f0b3aaa900d5d1",
+  "src/data.py": "25b9d6b94a6cb5ee9a7a6bf6e4e7b38f1a4b7eea",
+  "src/algorithms.py": "f9f9fa0b98db914bd576a39dead6aec8d3e94df5",
+  "train/settings.py": "63edfb7f0bf102220731e0e761e9712dfe9c9e54",
+  "train/__main__.py": "941f032b15002c7ac4e91f96f0a9a45da4b4a5b9",
+  "src/controllers/controller.py": "f97b95c8b2dd4e0ca191584bcdc6375ccfc55338",
+  "src/controllers/actor_critic.py": "6d3ea3cc0a5853120b5b2e7f529ce722a80a8605",
+  "src/controllers/mate.py": "508251741348870dd9a0e952ed9a4d059c0f258b",
+  "src/controllers/drive.py": "87af0f7d9599222d60e8e5aa78d54e2b1f5c3f95",
+  "src/controllers/memory.py": "140d2aafb67489101b38db38a5f4ab6ec184d90a",
+  "src/controllers/mediate.py": "00e1c2348c9694c5cb9ad999e1a48e72bb62a7a5",
+  "src/controllers/lio.py": "b2badac03c3644cc2f69ca24ad5af9752fa10105",
+  "src/controllers/ltos.py": "939b4377a81578b8d653a9429809077e887fb7c9",
+  "src/controllers/inequity_aversion.py": "83c82fbe5e6ad85c2691cba63aff6c238db878c5",
+  "src/environments/matrix_games.py": "3528915cee618f3b510e0c77a294f2f4c998aa54",
+  "src/environments/environment.py": "a428a72e8cef170baf2bb8aa6b8dc7dc0073482a",
+  "src/environments/coin_game.py": "87abc820840dfbf1231c6c7639b485d6f0f46713",
+  "src/environments/harvest.py": "45c5d49874e919c0db889fb3e198f01603aac856"
+}
