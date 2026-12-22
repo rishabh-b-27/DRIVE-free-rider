@@ -76,4 +76,4 @@ The authors' code has no licence, so it is downloaded and not copied here.
 
 ---
 
-<sub>Working note, not peer reviewed. Code and writing were prepared with AI assistance. Contact: rishabh.b2007@gmail.com</sub>
+<sub>Working note, not peer reviewed. Contact: rishabh.b2007@gmail.com</sub>
